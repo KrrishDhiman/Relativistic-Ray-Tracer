@@ -1,0 +1,36 @@
+// Ray-Tracer.cpp : Defines the entry point for the application.
+//
+
+#include "src/Ray-Tracer.h"
+#include "src/vec3.h"
+#include "src/color.h"
+#include "math.h"
+#include "algorithm"
+
+using namespace std;
+
+int main()
+{
+    // Image
+
+    int image_width = 256;
+    int image_height = 256;
+
+    // Render
+
+    std::cout << "P3\n" << image_width << ' ' << image_height << "\n255\n";
+    int i = 0, j = 0;
+
+    for (j = 0; j < image_height; j++) {
+        std::clog << "\rPercent rendered: " << 100*((i+1)*(j+1))/(image_width*image_height) << ' ' << std::flush;
+        for (i = 0; i < image_width; i++) {
+            double red = 1.0 - double(j)/(image_height-1);
+            double green = double(i / 2.0 + sqrt(3)*j / 2.0)/(image_height-1);
+            double blue = double((image_width - i) / 2.0 - sqrt(3)*(image_height - j) / 2.0)/(image_height-1);
+            auto pixel_color = color(red*red*red, pow(green,5), pow(blue,0.2));
+            write_color(std::cout, pixel_color);
+        }
+    }
+
+    std::clog << "\rDone.                 \n";
+}

@@ -1,0 +1,32 @@
+# Makefile - simple, robust, incremental builds with dependency tracking
+
+CXX      := g++
+CXXFLAGS := -std=c++17 -Wall -Wextra -O2 -I src -MMD -MP
+SRC_DIR  := src
+SRCS     := main.cpp $(wildcard $(SRC_DIR)/*.cpp)
+OBJ_DIR  := build
+OBJS     := $(patsubst %.cpp,$(OBJ_DIR)/%.o,$(notdir $(SRCS)))
+DEPS     := $(OBJS:.o=.d)
+TARGET   := myapp
+
+.PHONY: all clean
+
+all: $(TARGET)
+
+# Ensure build directory exists
+$(OBJ_DIR):
+	mkdir -p $(OBJ_DIR)
+
+# compile .cpp -> build/name.o
+$(OBJ_DIR)/%.o: %.cpp | $(OBJ_DIR)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+# link
+$(TARGET): $(OBJS)
+	$(CXX) $(CXXFLAGS) -o $@ $^
+
+# include auto-generated dependency files (if they exist)
+-include $(DEPS)
+
+clean:
+	rm -rf $(OBJ_DIR) $(TARGET)
